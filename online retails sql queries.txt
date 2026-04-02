@@ -1,0 +1,72 @@
+CREATE TABLE online_retails (
+    InvoiceNo VARCHAR(20),
+    StockCode VARCHAR(20),
+    Description VARCHAR(255),
+    Quantity INT,
+    InvoiceDate TIMESTAMP,
+    UnitPrice DECIMAL(10, 2),
+    CustomerID INT,
+    Country VARCHAR(100)
+);
+
+select * from online_retails;
+
+SELECT *, (Quantity * UnitPrice) AS Revenue FROM online_retails;
+
+--Total Revenue aur Total Quantity kitni sold hui?
+SELECT 
+    SUM(quantity * unitprice) AS total_revenue, 
+    SUM(quantity) AS total_quantity_sold
+FROM online_retails;
+
+--Top 10 Customers kaun hain jo sabse zyada revenue dete hain?
+SELECT 
+    customerid, 
+    SUM(quantity * unitprice) AS individual_revenue
+FROM online_retails
+WHERE customerid IS NOT NULL
+GROUP BY customerid
+ORDER BY individual_revenue DESC
+LIMIT 10;
+
+--Top 10 Best Selling Products (Quantity wise) kaun se hain?
+SELECT 
+    description, 
+    SUM(quantity) AS total_units_sold
+FROM online_retails
+GROUP BY description
+ORDER BY total_units_sold DESC
+LIMIT 10;
+
+--Country-wise Revenue nikaalein (UK ko chhod kar)?
+SELECT 
+    country, 
+    SUM(quantity * unitprice) AS country_revenue
+FROM online_retails
+WHERE country != 'United Kingdom'
+GROUP BY country
+ORDER BY country_revenue DESC;
+
+--Har mahine (Month) kitna revenue generate hua?
+SELECT 
+    TO_CHAR(invoicedate, 'YYYY-MM') AS sale_month, 
+    SUM(quantity * unitprice) AS monthly_revenue
+FROM online_retails
+GROUP BY sale_month
+ORDER BY sale_month;
+
+
+
+
+
+
+SELECT 
+    customerid, 
+    SUM(
+        COALESCE(CAST(quantity AS NUMERIC), 0) * COALESCE(CAST(unitprice AS NUMERIC), 0)
+    ) AS individual_revenue
+FROM online_retails
+WHERE customerid IS NOT NULL
+GROUP BY customerid
+ORDER BY individual_revenue DESC
+LIMIT 10;
